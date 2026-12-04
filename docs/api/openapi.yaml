@@ -1,0 +1,479 @@
+openapi: 3.1.0
+info:
+  title: TAGGIT API
+  version: 1.0.0
+  summary: Backend contract the TAGGIT mobile app is built against.
+  description: |
+    Email one-time-code sign-in, token refresh, and the signed-in user's
+    TAGGIT registry (registration, rename, removal, last-seen location).
+
+    Read `docs/API.md` alongside this file: it lists the security
+    requirements for the email code and the tokens, which a schema cannot
+    express.
+
+    Conventions:
+    - JSON only (`Content-Type: application/json`). Field names are camelCase.
+    - Timestamps are ISO 8601 in UTC with a `Z` suffix.
+    - Errors use RFC 9457 Problem Details (`application/problem+json`) with
+      two extension members, `code` (stable, machine-readable) and `errors`
+      (per-field messages). The app shows `detail` to the user, so it must be
+      safe and readable.
+    - A TAGGIT's `id` is its Bluetooth address in canonical form
+      `AA:BB:CC:DD:EE:FF` (upper-case hex, colon separated). In paths it is
+      percent-encoded (`DC%3A0D%3A30%3A32%3A71%3A50`).
+servers:
+  - url: https://taggit.1x0f8pnm9r9ny.ap-south-1.cs.amazonlightsail.com/v1
+    description: AWS Lightsail, ap-south-1 (config/env.staging.json and env.prod.json)
+  - url: http://127.0.0.1:8080/v1
+    description: Local development (backend/README.md)
+
+tags:
+  - name: Auth
+  - name: Account
+  - name: Devices
+
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/otp/request:
+    post:
+      tags: [Auth]
+      operationId: requestOtp
+      summary: Email a 6-digit sign-in code
+      description: |
+        Always answers 202 for a well-formed email, whether or not an account
+        exists (no account enumeration). The account is created on the first
+        successful verify. A new request invalidates any earlier unused code
+        for that email.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OtpRequest' }
+            example: { email: jane@example.com }
+      responses:
+        '202':
+          description: Code sent (or silently not sent, see description).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OtpRequestAccepted' }
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          description: '`email_unavailable`: the email could not be sent (e.g. the mail server is down). Nothing counts against the rate limit; the user can retry.'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /auth/otp/verify:
+    post:
+      tags: [Auth]
+      operationId: verifyOtp
+      summary: Exchange the emailed code for a session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OtpVerify' }
+            example: { email: jane@example.com, code: '482913' }
+      responses:
+        '200':
+          description: Signed in.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '400':
+          description: |
+            `code` is one of `invalid_code` (wrong digits, or an older code
+            replaced by a newer request) or `code_expired` (older than 10
+            minutes, or already used).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                code: invalid_code
+                detail: That code is incorrect. Check your email and try again.
+        '429':
+          description: |
+            `too_many_attempts`: five wrong codes; the code is now void and
+            the user must request a new one.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /auth/token/refresh:
+    post:
+      tags: [Auth]
+      operationId: refreshToken
+      summary: Rotate the refresh token and issue a new access token
+      description: |
+        The app calls this when an authenticated request returns 401, then
+        replays the request. The refresh token in the request is consumed:
+        presenting it again must revoke the whole token family (reuse
+        detection) and answer 401.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '200':
+          description: New token pair.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401':
+          description: '`invalid_refresh_token`: unknown, expired, revoked or reused. The app signs the user out.'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: Revoke the session's refresh token
+      description: Best effort from the app's side; it clears local tokens regardless of the answer.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '204': { description: Signed out. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me:
+    get:
+      tags: [Account]
+      operationId: getMe
+      summary: The signed-in user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Account]
+      operationId: deleteMe
+      summary: Delete the account and all its data
+      description: |
+        Required by App Store guideline 5.1.1(v) for apps that create
+        accounts. Deletes the user, their TAGGIT registrations and stored
+        locations, and revokes every token.
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /devices:
+    get:
+      tags: [Devices]
+      operationId: listDevices
+      summary: The signed-in user's TAGGITs
+      description: The app treats this list as the source of truth and replaces its local cache with it (keeping the newer last-seen of the two).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Devices]
+      operationId: registerDevice
+      summary: Register a scanned TAGGIT to the signed-in user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceCreate' }
+            example: { id: 'DC:0D:30:32:71:50', name: Laptop bag }
+      responses:
+        '201':
+          description: Registered.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Device' }
+        '400':
+          description: '`invalid_device_id` (not a canonical address) or `invalid_name` (empty / over 40 characters).'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: |
+            `device_already_registered`: already in this user's list.
+            `device_registered_to_another_account`: owned by someone else.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /devices/{deviceId}:
+    parameters:
+      - $ref: '#/components/parameters/DeviceId'
+    patch:
+      tags: [Devices]
+      operationId: renameDevice
+      summary: Rename a TAGGIT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceUpdate' }
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Device' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/DeviceNotFound' }
+    delete:
+      tags: [Devices]
+      operationId: removeDevice
+      summary: Unregister a TAGGIT (frees it to be registered by anyone)
+      responses:
+        '204': { description: Removed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Not registered to this user. The app treats this as already removed.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /devices/{deviceId}/last-seen:
+    parameters:
+      - $ref: '#/components/parameters/DeviceId'
+    put:
+      tags: [Devices]
+      operationId: reportLastSeen
+      summary: Report when and where the phone last heard the TAGGIT
+      description: |
+        Sent at most every 30 seconds per TAGGIT while the app is scanning.
+        Keep the report with the latest `seenAt`; ignore older ones (reports
+        can arrive out of order). Coordinates are the phone's location, which
+        is personal data: cover it in the privacy policy and retention rules.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LastSeenReport' }
+            example:
+              seenAt: '2026-12-03T10:15:30Z'
+              latitude: 17.385
+              longitude: 78.4867
+      responses:
+        '204': { description: Stored (or ignored as older). }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/DeviceNotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Access token from `Session.accessToken` / `TokenPair.accessToken`.
+
+  parameters:
+    DeviceId:
+      name: deviceId
+      in: path
+      required: true
+      description: Canonical Bluetooth address, percent-encoded.
+      schema: { $ref: '#/components/schemas/DeviceId' }
+
+  responses:
+    ValidationError:
+      description: Malformed or invalid input (`code` = `validation_failed` unless stated otherwise).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            code: validation_failed
+            detail: Enter a valid email address.
+            errors: { email: Enter a valid email address. }
+    Unauthorized:
+      description: Missing, invalid or expired access token. The app refreshes once, then signs out.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    RateLimited:
+      description: '`rate_limited`. Include a `Retry-After` header (seconds).'
+      headers:
+        Retry-After:
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    DeviceNotFound:
+      description: '`device_not_found`: not registered to this user.'
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+      description: Trimmed and lower-cased by the app; the server must normalise the same way.
+
+    DeviceId:
+      type: string
+      pattern: '^([0-9A-F]{2}:){5}[0-9A-F]{2}$'
+      examples: ['DC:0D:30:32:71:50']
+
+    OtpRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { $ref: '#/components/schemas/Email' }
+
+    OtpRequestAccepted:
+      type: object
+      properties:
+        resendAfterSeconds:
+          type: integer
+          description: Earliest time a new code may be requested.
+          examples: [60]
+
+    OtpVerify:
+      type: object
+      required: [email, code]
+      properties:
+        email: { $ref: '#/components/schemas/Email' }
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string }
+
+    TokenPair:
+      type: object
+      required: [accessToken, refreshToken]
+      properties:
+        accessToken:
+          type: string
+          description: Short-lived (15 minutes recommended).
+        refreshToken:
+          type: string
+          description: Long-lived (60 days recommended), single use, rotated on every refresh.
+        expiresIn:
+          type: integer
+          description: Access-token lifetime in seconds.
+
+    Session:
+      allOf:
+        - $ref: '#/components/schemas/TokenPair'
+        - type: object
+          required: [user]
+          properties:
+            user: { $ref: '#/components/schemas/User' }
+
+    User:
+      type: object
+      required: [id, email]
+      properties:
+        id: { type: string, description: Opaque and stable. }
+        email: { $ref: '#/components/schemas/Email' }
+        displayName:
+          type: [string, 'null']
+          description: Optional; the app falls back to the part of the email before `@`.
+        avatarUrl:
+          type: [string, 'null']
+          format: uri
+
+    Device:
+      type: object
+      required: [id, name, addedAt]
+      properties:
+        id: { $ref: '#/components/schemas/DeviceId' }
+        name: { type: string, minLength: 1, maxLength: 40 }
+        addedAt: { type: string, format: date-time }
+        lastSeenAt: { type: [string, 'null'], format: date-time }
+        lastLatitude: { type: [number, 'null'], minimum: -90, maximum: 90 }
+        lastLongitude: { type: [number, 'null'], minimum: -180, maximum: 180 }
+
+    DeviceList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Device' }
+
+    DeviceCreate:
+      type: object
+      required: [id, name]
+      properties:
+        id: { $ref: '#/components/schemas/DeviceId' }
+        name: { type: string, minLength: 1, maxLength: 40 }
+
+    DeviceUpdate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+
+    LastSeenReport:
+      type: object
+      required: [seenAt]
+      properties:
+        seenAt: { type: string, format: date-time }
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details with TAGGIT extension members.
+      required: [status, code]
+      properties:
+        type: { type: string, default: about:blank }
+        title: { type: string }
+        status: { type: integer }
+        detail:
+          type: string
+          description: Shown to the user as-is. Never include stack traces or internal ids.
+        code:
+          type: string
+          description: Stable machine-readable reason the app branches on.
+          enum:
+            - validation_failed
+            - rate_limited
+            - invalid_code
+            - code_expired
+            - too_many_attempts
+            - invalid_refresh_token
+            - unauthorized
+            - invalid_device_id
+            - invalid_name
+            - device_already_registered
+            - device_registered_to_another_account
+            - device_not_found
+            - email_unavailable
+            - not_found
+            - internal_error
+        errors:
+          type: object
+          additionalProperties: { type: string }
+          description: Per-field messages keyed by request field name.

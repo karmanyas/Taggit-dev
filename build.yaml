@@ -1,0 +1,10 @@
+# Code generation (freezed / json_serializable).
+# Run:   dart run build_runner build
+# Watch: dart run build_runner watch
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          explicit_to_json: true
+          include_if_null: false

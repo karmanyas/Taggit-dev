@@ -1,0 +1,9 @@
+# Copy to android/key.properties (git-ignored) and fill in.
+# Generate an upload keystore once with:
+#   keytool -genkey -v -keystore taggit-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+# Store the .jks and these passwords in your password manager / CI secrets,
+# never in the repository.
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=../taggit-upload.jks

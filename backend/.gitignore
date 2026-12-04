@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+# Secrets: email password and token keys.
+.env
+# The local development database (npm run db:start).
+.pgdata/
+*.log

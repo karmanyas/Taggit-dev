@@ -1,0 +1,15 @@
+# Normalise line endings so Windows and macOS developers (and CI) produce
+# identical files, including generated code.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.jks binary
+*.keystore binary

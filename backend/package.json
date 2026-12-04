@@ -1,0 +1,39 @@
+{
+  "name": "taggit-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TAGGIT API: email sign-in codes (sent through Gmail/SMTP), tokens, and each user's TAGGITs.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "setup": "node scripts/setup-env.mjs",
+    "db:start": "node scripts/dev-db.mjs start",
+    "db:stop": "node scripts/dev-db.mjs stop",
+    "predev": "node scripts/dev-db.mjs start",
+    "dev": "tsx watch --env-file=.env src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "mail:test": "tsx --env-file=.env src/cli/send-test-mail.ts",
+    "deploy": "node scripts/deploy-lightsail.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fastify": "^5.12.8",
+    "jose": "^6.2.19",
+    "nodemailer": "^10.6.3",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/smtp-server": "^3.5.13",
+    "smtp-server": "^3.21.9",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

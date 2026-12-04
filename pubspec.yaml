@@ -1,0 +1,68 @@
+name: taggit
+description: "Taggit mobile application for Android and iOS."
+publish_to: 'none'
+
+# <versionName>+<versionCode/CFBundleVersion>. Bump the build number for every
+# store upload; CI can override with --build-name / --build-number.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # UI
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+
+  # State management & DI
+  flutter_riverpod: ^3.5.0
+
+  # Navigation
+  go_router: ^18.1.5
+
+  # Networking
+  dio: ^5.11.1
+
+  # Models (code generation annotations)
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.12.0
+
+  # Persistence
+  flutter_secure_storage: ^11.2.0
+  shared_preferences: ^2.5.6
+
+  # i18n / formatting
+  intl: ^0.20.3
+  permission_handler: ^13.0.2
+  mobile_scanner: ^7.5.0
+  geolocator: ^14.1.2
+  url_launcher: ^6.3.3
+  universal_ble: ^3.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+  # Code generation
+  build_runner: ^2.17.1
+  freezed: ^4.0.3
+  json_serializable: ^6.15.2
+
+  # Testing
+  mocktail: ^1.0.5
+
+flutter:
+  uses-material-design: true
+  generate: true # flutter gen-l10n (see l10n.yaml)
+
+  # assets:
+  #   - assets/images/
+  # fonts:
+  #   - family: ...

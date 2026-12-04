@@ -1,0 +1,189 @@
+{
+  "@@locale": "en",
+  "appTitle": "TAGGIT",
+
+  "loginHeadline": "Protect What Matters",
+  "loginSubheadline": "Track what counts.",
+  "emailHint": "Email address",
+  "continueButton": "Continue",
+  "otpExplainer": "We'll send a 6-digit verification code to confirm your email.",
+  "termsPrefix": "By continuing, you agree to our",
+  "privacyPolicy": "Privacy Policy",
+  "checkEmailTitle": "Check your email",
+  "checkEmailBody": "We sent a 6-digit verification code to\n{email}",
+  "@checkEmailBody": {
+    "placeholders": { "email": { "type": "String" } }
+  },
+  "codeHint": "6-digit code",
+  "verifyButton": "Verify",
+  "changeEmail": "Change email address",
+  "mockCodeHint": "Mock mode: any 6-digit code works (000000 is rejected).",
+  "sessionExpired": "Your session has expired. Please sign in again.",
+  "errorInvalidCode": "That code is incorrect. Check your email and try again.",
+  "errorCodeExpired": "That code has expired. Request a new one.",
+  "errorTooManyAttempts": "Too many attempts. Request a new code.",
+  "errorRateLimited": "Please wait a minute before trying again.",
+  "linkOpenFailed": "Couldn't open the link.",
+
+  "permissionsTitle": "Permissions",
+  "permissionsBody": "TAGGIT needs a few permissions to find, protect, and alert you about your devices.",
+  "permBluetoothTitle": "Bluetooth",
+  "permBluetoothBody": "Find and monitor your TAGGIT devices nearby.",
+  "permLocationTitle": "Location",
+  "permLocationBody": "Support Bluetooth scanning and last-known location features.",
+  "permCameraTitle": "Camera",
+  "permCameraBody": "Scan the QR code when adding a TAGGIT device.",
+  "permNotificationsTitle": "Notifications",
+  "permNotificationsBody": "Receive monitoring and out-of-range alerts.",
+  "allowPermissions": "Allow permissions",
+
+  "myTaggits": "My TAGGITs",
+  "myTaggitsEmptySubtitle": "Your TAGGITs will appear here",
+  "myTaggitsCount": "{count, plural, =1{1 TAGGIT} other{{count} TAGGITs}} • Stay connected to what matters",
+  "@myTaggitsCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "addFirstTaggitTitle": "Add your first TAGGIT",
+  "addFirstTaggitBody": "Scan your TAGGIT QR code to start monitoring your belongings.",
+  "addTaggit": "Add TAGGIT",
+  "statusNearby": "Nearby",
+  "statusNotDetected": "Not detected",
+  "lastSeen": "Last seen: {when}",
+  "@lastSeen": {
+    "placeholders": { "when": { "type": "String" } }
+  },
+  "justNow": "Just now",
+  "minutesAgo": "{count} min ago",
+  "@minutesAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "hoursAgo": "{count} h ago",
+  "@hoursAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "never": "Never",
+
+  "rename": "Rename",
+  "showLastLocation": "Show last location",
+  "remove": "Remove",
+  "cancel": "Cancel",
+  "save": "Save",
+  "close": "Close",
+  "renameTaggitTitle": "Rename TAGGIT",
+  "removeTaggitTitle": "Remove TAGGIT?",
+  "removeTaggitBody": "{name} will no longer be monitored.",
+  "@removeTaggitBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "nameTaggitTitle": "Name your TAGGIT",
+  "nameTaggitHint": "What is it attached to?",
+  "nameTaggitPlaceholder": "e.g. Backpack, Keys, Laptop bag",
+
+  "bleOff": "Bluetooth is off. Turn it on to find your TAGGITs.",
+  "bleUnauthorized": "Allow Bluetooth access to find your TAGGITs.",
+  "bleUnsupported": "Bluetooth isn't available on this device.",
+  "locationOffForBle": "Allow location. Android needs it to find your TAGGITs over Bluetooth.",
+  "locationApproximateForBle": "Turn on Precise location. With approximate location, Android hides your TAGGITs from TAGGIT.",
+  "allow": "Allow",
+  "turnOn": "Turn on",
+  "openSettings": "Open settings",
+
+  "scanTitle": "Add TAGGIT",
+  "scanHint": "Point your camera at the QR code on your TAGGIT.",
+  "torch": "Flashlight",
+  "enterCodeManually": "Enter code manually",
+  "manualCodeHint": "e.g. DC:0D:30:32:71:50",
+  "notATaggitCode": "That code isn't a TAGGIT. Try the QR code on your device.",
+  "taggitAdded": "{name} added",
+  "@taggitAdded": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "taggitAlreadyAdded": "This TAGGIT is already in your list.",
+  "taggitOwnedByAnotherAccount": "This TAGGIT is registered to another account.",
+  "connectTaggitTitle": "Connecting to your TAGGIT",
+  "yourTaggit": "your TAGGIT",
+  "tagSearching": "Looking for {name}. Keep it close to your phone.",
+  "@tagSearching": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "tagReading": "Found it. Connecting…",
+  "tagConnected": "Connected",
+  "tagFoundNoDetails": "Found it nearby, but couldn't connect to read its details.",
+  "tagNotFound": "Couldn't find this TAGGIT. Make sure it's switched on and close to your phone.",
+  "tagBluetoothOff": "Bluetooth is off or not allowed. Turn it on to connect to your TAGGIT.",
+  "addAnyway": "Add anyway",
+  "tryAgain": "Try again",
+  "deviceInfo": "Device info",
+  "batteryLabel": "Battery",
+  "batteryValue": "{percent}%",
+  "@batteryValue": {
+    "placeholders": { "percent": { "type": "int" } }
+  },
+  "modelLabel": "Model",
+  "makerLabel": "Maker",
+  "firmwareLabel": "Firmware",
+  "checkedLabel": "Checked",
+  "calibrateDistance": "Calibrate distance",
+  "calibrateIntro": "Put {name} exactly 1 metre from your phone, about an arm's length, with nothing in between. Keep both still while it measures for 15 seconds.",
+  "@calibrateIntro": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "calibrateCurrent": "Calibrated on this phone: {rssi} dBm at 1 m.",
+  "@calibrateCurrent": {
+    "placeholders": { "rssi": { "type": "int" } }
+  },
+  "calibrateStart": "Start",
+  "calibrateMeasuring": "{count, plural, =0{Measuring… waiting for the signal} =1{Measuring… 1 reading} other{Measuring… {count} readings}}",
+  "@calibrateMeasuring": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "calibrateDone": "Done. Distances to {name} now use this phone's measurement: {rssi} dBm at 1 m.",
+  "@calibrateDone": {
+    "placeholders": { "name": { "type": "String" }, "rssi": { "type": "int" } }
+  },
+  "calibrateFailed": "Couldn't hear {name} often enough. Check it's switched on and 1 m away, then try again.",
+  "@calibrateFailed": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "calibrateReset": "Use the default",
+  "done": "Done",
+  "cameraDenied": "Camera access is needed to scan your TAGGIT's QR code.",
+  "cameraUnavailable": "The camera couldn't be started.",
+
+  "settingsTitle": "Account",
+  "signedIn": "Signed in",
+  "appPermissions": "App permissions",
+  "environmentLabel": "Environment: {name}",
+  "@environmentLabel": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "outOfRangeAlerts": "Out-of-range alerts",
+  "outOfRangeAlertsOn": "Get notified when a TAGGIT is left behind, even with the app closed.",
+  "outOfRangeAlertsOff": "Off. You won't be told if a TAGGIT is left behind.",
+  "outOfRangeAlertsNeedsPermission": "Needs precise Location, Nearby devices and Notifications. Allow them in App permissions.",
+  "outOfRangeAlertsUnsupported": "Not available on this phone yet.",
+  "monitorChannelName": "Monitoring",
+  "monitorNotificationTitle": "{count, plural, =1{Watching 1 TAGGIT} other{Watching {count} TAGGITs}}",
+  "@monitorNotificationTitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "monitorNotificationBody": "You'll get an alert if one is left behind.",
+  "monitorBluetoothOff": "Bluetooth is off. Turn it on to keep watching your TAGGITs.",
+  "monitorPausedTitle": "Out-of-range alerts are paused",
+  "monitorPausedBody": "Open TAGGIT to turn them back on.",
+  "outOfRangeAlertTitle": "{name} is out of range",
+  "@outOfRangeAlertTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "outOfRangeAlertBody": "Your phone can't hear it any more. Make sure you haven't left it behind.",
+  "mockApiLabel": "Mock API",
+  "simulatedBleLabel": "Simulated Bluetooth",
+  "signOut": "Sign out",
+
+  "retry": "Retry",
+  "genericError": "Something went wrong. Please try again."
+}
